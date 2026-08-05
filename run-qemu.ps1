@@ -1,14 +1,23 @@
 $ErrorActionPreference = "Stop"
 
 $buildDir = "target\x86_64-unknown-none\debug"
-$kernel = "$buildDir\lunar-kernel.exe"
+$kernel = "$buildDir\lunar-kernel"
 
 if (-not (Test-Path $kernel)) {
     Write-Host "Building kernel for x86_64-unknown-none..."
     cargo build --target x86_64-unknown-none
 }
 
-if (-not (Get-Command qemu-system-x86_64 -ErrorAction SilentlyContinue)) {
+$qemuPath = Get-Command qemu-system-x86_64 -ErrorAction SilentlyContinue
+if (-not $qemuPath) {
+    $qemuDir = "C:\Program Files\qemu"
+    if (Test-Path (Join-Path $qemuDir "qemu-system-x86_64.exe")) {
+        $env:PATH += ";$qemuDir"
+        $qemuPath = Get-Command qemu-system-x86_64 -ErrorAction SilentlyContinue
+    }
+}
+
+if (-not $qemuPath) {
     Write-Host "ERROR: qemu-system-x86_64 not found in PATH."
     Write-Host "Install QEMU: choco install qemu"
     Write-Host "Or download from: https://qemu.weilnetz.de/w64/"
