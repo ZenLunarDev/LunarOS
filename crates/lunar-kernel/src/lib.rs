@@ -138,6 +138,7 @@ pub unsafe fn init() {
 /// # Returns
 ///
 /// This function never returns.
+#[cfg(not(test))]
 #[panic_handler]
 fn panic(info: &core::panic::PanicInfo) -> ! {
     crate::panic::handle(info);
