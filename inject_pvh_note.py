@@ -2,6 +2,7 @@ import struct
 import sys
 import os
 
+
 def patch_elf(kernel_path):
     with open(kernel_path, 'rb') as f:
         data = bytearray(f.read())
@@ -18,6 +19,9 @@ def patch_elf(kernel_path):
     e_shnum = struct.unpack_from('<H', data, 60)[0]
     e_shstrndx = struct.unpack_from('<H', data, 62)[0]
 
+    ph_table_end = e_phoff + e_phentsize * e_phnum
+    sh_table_end = e_shoff + e_shentsize * e_shnum
+
     note_data = struct.pack('<III', 4, 4, 18) + b'Xen\x00' + struct.pack('<I', 0x100000)
     note_size = len(note_data)
 
@@ -26,15 +30,32 @@ def patch_elf(kernel_path):
     shstrtab_size = struct.unpack_from('<Q', data, shstrtab_sh + 32)[0]
     original_shstrtab = bytes(data[shstrtab_file_offset:shstrtab_file_offset + shstrtab_size])
 
+    for i in range(e_shnum):
+        sh_offset = e_shoff + i * e_shentsize
+        sh_name = struct.unpack_from('<I', data, sh_offset)[0]
+        if sh_name < len(original_shstrtab):
+            name_end = original_shstrtab.find(b'\x00', sh_name)
+            if name_end == -1:
+                continue
+            section_name = original_shstrtab[sh_name:name_end].decode('utf-8', errors='replace')
+            if section_name == '.note.qemu':
+                existing_note_offset = struct.unpack_from('<Q', data, sh_offset + 24)[0]
+                existing_note_size = struct.unpack_from('<Q', data, sh_offset + 32)[0]
+                if existing_note_offset + existing_note_size <= len(data):
+                    existing_note = bytes(data[existing_note_offset:existing_note_offset + existing_note_size])
+                    expected = struct.pack('<III', 4, 4, 18) + b'Xen\x00' + struct.pack('<I', 0x100000)
+                    if existing_note == expected:
+                        print('PVH note already correctly applied, skipping injection.')
+                        return
+                break
+
     new_name = b'.note.qemu\x00'
     new_name_offset_in_shstrtab = len(original_shstrtab)
     extended_shstrtab = original_shstrtab + new_name
 
-    ph_table_end = e_phoff + e_phentsize * e_phnum
-    sh_table_end = e_shoff + e_shentsize * e_shnum
+    note_file_offset = sh_table_end + e_shentsize
 
-    note_file_offset = len(data)
-
+    data.extend(b'\x00' * e_shentsize)
     data.extend(note_data)
 
     new_shstrtab_offset = len(data)
@@ -79,6 +100,7 @@ def patch_elf(kernel_path):
     print('  Note offset: 0x%x, size: %d' % (note_file_offset, note_size))
     print('  New phnum: %d' % (e_phnum + 1))
     print('  New shnum: %d' % (e_shnum + 1))
+
 
 if __name__ == '__main__':
     workspace = os.path.dirname(os.path.abspath(__file__))

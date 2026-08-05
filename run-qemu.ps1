@@ -3,21 +3,10 @@ $ErrorActionPreference = "Stop"
 $buildDir = "target\x86_64-unknown-none\debug"
 $kernel = "$buildDir\lunar-kernel"
 
-$needsBuild = $true
-if (Test-Path $kernel) {
-    $lastBuild = (Get-Item $kernel).LastWriteTime
-    $lastSrc = (Get-ChildItem "crates\lunar-kernel\src" -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
-    if ($lastSrc -le $lastBuild) {
-        $needsBuild = $false
-    }
-}
-
-if ($needsBuild) {
-    Write-Host "Building kernel for x86_64-unknown-none..."
-    cargo build --target x86_64-unknown-none
-    Write-Host "Injecting PVH ELF note..."
-    python3 inject_pvh_note.py
-}
+Write-Host "Building kernel for x86_64-unknown-none..."
+cargo build --target x86_64-unknown-none
+Write-Host "Injecting PVH ELF note..."
+python3 inject_pvh_note.py
 
 $qemuPath = Get-Command qemu-system-x86_64 -ErrorAction SilentlyContinue
 if (-not $qemuPath) {
@@ -44,10 +33,12 @@ if (-not (Test-Path $espImg)) {
 Write-Host "Starting LunarOS in QEMU..."
 Write-Host "Kernel: $kernel"
 Write-Host "ESP: $espImg"
+Write-Host "Serial log: serial.log"
 
 qemu-system-x86_64 `
     -display none `
+    -no-reboot `
     -m 512M `
     -kernel $kernel `
-    -serial stdio `
+    -serial file:serial.log `
     -drive format=raw,file=$espImg
