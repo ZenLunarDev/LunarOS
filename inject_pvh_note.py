@@ -33,14 +33,22 @@ def patch_elf(kernel_path):
     ph_table_end = e_phoff + e_phentsize * e_phnum
     sh_table_end = e_shoff + e_shentsize * e_shnum
 
-    # Step 1: Write new section header at sh_table_end (right after existing headers)
-    # This extends the file by 64 bytes
+    note_file_offset = len(data)
+
+    data.extend(note_data)
+
+    new_shstrtab_offset = len(data)
+    data.extend(extended_shstrtab)
+
+    struct.pack_into('<Q', data, shstrtab_sh + 24, new_shstrtab_offset)
+    struct.pack_into('<Q', data, shstrtab_sh + 32, len(extended_shstrtab))
+
     section_header = struct.pack('<IIQQQQIIQQ',
         new_name_offset_in_shstrtab,
         7,
         0,
         0,
-        0,  # placeholder offset, will update later
+        note_file_offset,
         note_size,
         0,
         0,
@@ -49,22 +57,6 @@ def patch_elf(kernel_path):
     )
     data[sh_table_end:sh_table_end + len(section_header)] = section_header
 
-    # Step 2: Append note data after the new section header
-    note_file_offset = sh_table_end + e_shentsize  # right after the new section header
-    data.extend(note_data)
-
-    # Step 3: Append extended shstrtab after note data
-    new_shstrtab_offset = len(data)
-    data.extend(extended_shstrtab)
-
-    # Step 4: Update .shstrtab section header
-    struct.pack_into('<Q', data, shstrtab_sh + 24, new_shstrtab_offset)
-    struct.pack_into('<Q', data, shstrtab_sh + 32, len(extended_shstrtab))
-
-    # Step 5: Update the .note.qemu section header's sh_offset
-    struct.pack_into('<Q', data, sh_table_end + 24, note_file_offset)
-
-    # Step 6: Write PT_NOTE program header at ph_table_end (in the gap)
     ph_entry = struct.pack('<IIQQQQQQ',
         4,
         0,
@@ -77,7 +69,6 @@ def patch_elf(kernel_path):
     )
     data[ph_table_end:ph_table_end + len(ph_entry)] = ph_entry
 
-    # Step 7: Update counts
     struct.pack_into('<H', data, 56, e_phnum + 1)
     struct.pack_into('<H', data, 60, e_shnum + 1)
 
