@@ -24,7 +24,7 @@ if (-not $qemuPath) {
     exit 1
 }
 
-$espImg = Join-Path $PSScriptRoot "esp.img"
+$espImg = "esp.img"
 if (-not (Test-Path $espImg)) {
     Write-Host "Creating ESP disk image..."
     fsutil file createnew $espImg 1048576
