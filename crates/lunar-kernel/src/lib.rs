@@ -39,6 +39,33 @@ extern crate alloc;
 use alloc::vec::Vec;
 
 use core::fmt;
+use core::ptr;
+
+use alloc::alloc::GlobalAlloc;
+use core::sync::atomic::{AtomicUsize, Ordering};
+
+static HEAP_START: AtomicUsize = AtomicUsize::new(0x100000);
+static HEAP_END: AtomicUsize = AtomicUsize::new(0x100000 + 16 * 1024 * 1024);
+
+struct BumpAllocator;
+
+unsafe impl GlobalAlloc for BumpAllocator {
+    unsafe fn alloc(&self, layout: core::alloc::Layout) -> *mut u8 {
+        let size = layout.size().max(layout.align());
+        let align = layout.align();
+        let start = HEAP_START.fetch_add(size, Ordering::SeqCst);
+        let aligned = (start + align - 1) & !(align - 1);
+        if aligned + size > HEAP_END.load(Ordering::SeqCst) {
+            return ptr::null_mut();
+        }
+        aligned as *mut u8
+    }
+
+    unsafe fn dealloc(&self, _ptr: *mut u8, _layout: core::alloc::Layout) {}
+}
+
+#[global_allocator]
+static GLOBAL: BumpAllocator = BumpAllocator;
 
 pub mod scheduler;
 pub mod syscall;

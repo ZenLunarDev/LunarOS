@@ -26,3 +26,6 @@ spin = "0.9"
 
 [dev-dependencies]
 log = "0.4"
+[[bin]]
+name = "lunar-kernel"
+path = "src/main.rs"
