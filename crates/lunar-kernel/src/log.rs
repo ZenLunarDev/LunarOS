@@ -54,7 +54,25 @@ pub fn init() {
 
 /// Logs a message at the given level.
 pub fn log(level: LogLevel, module: &str, message: &str) {
-    // Implementation: write to ring buffer and console
+    let level_str = match level {
+        LogLevel::Error => "ERROR",
+        LogLevel::Warn => "WARN",
+        LogLevel::Info => "INFO",
+        LogLevel::Debug => "DEBUG",
+        LogLevel::Trace => "TRACE",
+    };
+    let _ = level_str;
+    let _ = module;
+    let _ = message;
+    unsafe {
+        lunar_hal::serial::write_str("[");
+        lunar_hal::serial::write_str(level_str);
+        lunar_hal::serial::write_str("] ");
+        lunar_hal::serial::write_str(module);
+        lunar_hal::serial::write_str(": ");
+        lunar_hal::serial::write_str(message);
+        lunar_hal::serial::write_str("\r\n");
+    }
 }
 
 /// Macro for error-level logging.

@@ -61,39 +61,36 @@ impl PortAddress {
 }
 
 /// Reads a byte from an I/O port.
-pub fn read_port_u8(port: PortAddress) -> u8 {
-    // Implementation: read from I/O port
-    0
+pub unsafe fn read_port_u8(port: PortAddress) -> u8 {
+    unsafe { io::read_port_u8(port) }
 }
 
 /// Writes a byte to an I/O port.
-pub fn write_port_u8(port: PortAddress, value: u8) {
-    // Implementation: write to I/O port
+pub unsafe fn write_port_u8(port: PortAddress, value: u8) {
+    unsafe { io::write_port_u8(port, value) }
 }
 
 /// Reads a 16-bit value from an I/O port.
-pub fn read_port_u16(port: PortAddress) -> u16 {
-    // Implementation: read from I/O port
-    0
+pub unsafe fn read_port_u16(port: PortAddress) -> u16 {
+    unsafe { io::read_port_u16(port) }
 }
 
 /// Writes a 16-bit value to an I/O port.
-pub fn write_port_u16(port: PortAddress, value: u16) {
-    // Implementation: write to I/O port
+pub unsafe fn write_port_u16(port: PortAddress, value: u16) {
+    unsafe { io::write_port_u16(port, value) }
 }
 
 /// Reads a 32-bit value from an I/O port.
-pub fn read_port_u32(port: PortAddress) -> u32 {
-    // Implementation: read from I/O port
-    0
+pub unsafe fn read_port_u32(port: PortAddress) -> u32 {
+    unsafe { io::read_port_u32(port) }
 }
 
 /// Writes a 32-bit value to an I/O port.
-pub fn write_port_u32(port: PortAddress, value: u32) {
-    // Implementation: write to I/O port
+pub unsafe fn write_port_u32(port: PortAddress, value: u32) {
+    unsafe { io::write_port_u32(port, value) }
 }
 
 /// Initializes the HAL.
-pub fn init() {
-    log::info!("HAL initialized");
+pub unsafe fn init() {
+    unsafe { serial::init(); }
 }

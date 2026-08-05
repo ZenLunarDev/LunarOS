@@ -142,33 +142,13 @@ pub const fn kernel_info() -> KernelInfo {
 /// other kernel subsystems are used. It must be called with interrupts
 /// disabled.
 pub unsafe fn init() {
+    unsafe { lunar_hal::init(); }
     crate::interrupt::init();
     crate::scheduler::init();
     crate::ipc::init();
     crate::driver::init();
     crate::process::init();
     crate::thread::init();
-}
-
-/// Handles a kernel panic.
-///
-/// This function is called when a kernel panic occurs. It:
-/// 1. Disables interrupts
-/// 2. Prints the panic message to the console and serial port
-/// 3. Generates a crash dump if configured
-/// 4. Halts the system
-///
-/// # Arguments
-///
-/// * `info` - The panic information including message and location.
-///
-/// # Returns
-///
-/// This function never returns.
-#[cfg(not(test))]
-#[panic_handler]
-fn panic(info: &core::panic::PanicInfo) -> ! {
-    crate::panic::handle(info);
 }
 
 /// The kernel error type.
