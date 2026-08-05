@@ -1,0 +1,17 @@
+[package]
+name = "lunar-sdk"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Application SDK with native APIs and tooling"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-api = { path = "../lunar-api" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

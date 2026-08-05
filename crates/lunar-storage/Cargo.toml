@@ -1,0 +1,19 @@
+[package]
+name = "lunar-storage"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Storage abstraction layer for AHCI, NVMe, and virtio-blk"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-hal = { path = "../lunar-hal" }
+lunar-memory = { path = "../lunar-memory" }
+lunar-pci = { path = "../lunar-pci" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

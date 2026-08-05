@@ -1,0 +1,16 @@
+[package]
+name = "lunar-font"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Font engine with TrueType/OpenType support and text shaping"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

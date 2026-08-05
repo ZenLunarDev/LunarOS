@@ -1,0 +1,17 @@
+[package]
+name = "lunar-runtime"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Runtime support: initialization, shutdown, core services"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-kernel = { path = "../lunar-kernel" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

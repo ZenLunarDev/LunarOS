@@ -1,0 +1,17 @@
+[package]
+name = "lunar-sync"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Synchronization primitives: mutex, semaphore, rwlock, spinlock"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+log = "0.4"
+spin = "0.9"
+
+[dev-dependencies]
+log = "0.4"

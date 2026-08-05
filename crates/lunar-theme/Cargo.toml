@@ -1,0 +1,16 @@
+[package]
+name = "lunar-theme"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Theme engine with dark/light mode and custom themes"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

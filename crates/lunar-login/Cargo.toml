@@ -1,0 +1,18 @@
+[package]
+name = "lunar-login"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Login manager with authentication and greeter"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-session = { path = "../lunar-session" }
+lunar-security = { path = "../lunar-security" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

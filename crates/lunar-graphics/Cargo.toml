@@ -1,0 +1,18 @@
+[package]
+name = "lunar-graphics"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Graphics subsystem: framebuffer, display modes, rendering"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-memory = { path = "../lunar-memory" }
+lunar-hal = { path = "../lunar-hal" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

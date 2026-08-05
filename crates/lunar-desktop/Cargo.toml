@@ -1,0 +1,19 @@
+[package]
+name = "lunar-desktop"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Desktop environment: panels, launcher, workspace management"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-window = { path = "../lunar-window" }
+lunar-ui = { path = "../lunar-ui" }
+lunar-compositor = { path = "../lunar-compositor" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

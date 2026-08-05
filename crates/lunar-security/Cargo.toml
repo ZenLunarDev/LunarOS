@@ -1,0 +1,18 @@
+[package]
+name = "lunar-security"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Security subsystem: capabilities, sandbox, signing"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-permission = { path = "../lunar-permission" }
+lunar-crypto = { path = "../lunar-crypto" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

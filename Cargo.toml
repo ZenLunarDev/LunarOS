@@ -1,0 +1,110 @@
+[workspace]
+members = [
+    "crates/lunar-boot",
+    "crates/lunar-kernel",
+    "crates/lunar-memory",
+    "crates/lunar-hal",
+    "crates/lunar-arch",
+    "crates/lunar-acpi",
+    "crates/lunar-uefi",
+    "crates/lunar-pci",
+    "crates/lunar-storage",
+    "crates/lunar-fs",
+    "crates/lunar-device",
+    "crates/lunar-driver",
+    "crates/lunar-process",
+    "crates/lunar-thread",
+    "crates/lunar-task",
+    "crates/lunar-ipc",
+    "crates/lunar-sync",
+    "crates/lunar-graphics",
+    "crates/lunar-gpu",
+    "crates/lunar-render",
+    "crates/lunar-compositor",
+    "crates/lunar-window",
+    "crates/lunar-ui",
+    "crates/lunar-widget",
+    "crates/lunar-font",
+    "crates/lunar-input",
+    "crates/lunar-audio",
+    "crates/lunar-network",
+    "crates/lunar-shell",
+    "crates/lunar-desktop",
+    "crates/lunar-terminal",
+    "crates/lunar-package",
+    "crates/lunar-update",
+    "crates/lunar-service",
+    "crates/lunar-config",
+    "crates/lunar-security",
+    "crates/lunar-permission",
+    "crates/lunar-installer",
+    "crates/lunar-debug",
+    "crates/lunar-profiler",
+    "crates/lunar-logger",
+    "crates/lunar-testing",
+    "crates/lunar-cli",
+    "crates/lunar-sdk",
+    "crates/lunar-api",
+    "crates/lunar-app",
+    "crates/lunar-runtime",
+    "crates/lunar-theme",
+    "crates/lunar-animation",
+    "crates/lunar-icon",
+    "crates/lunar-image",
+    "crates/lunar-settings",
+    "crates/lunar-power",
+    "crates/lunar-monitor",
+    "crates/lunar-session",
+    "crates/lunar-login",
+    "crates/lunar-files",
+    "crates/lunar-explorer",
+    "crates/lunar-registry",
+    "crates/lunar-cache",
+    "crates/lunar-crypto",
+    "crates/lunar-time",
+    "crates/lunar-utils",
+]
+
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+authors = ["ZenLunarDev <zenlunar@zenlunar.dev>"]
+description = "LunarOS - A modern, minimalist desktop operating system"
+homepage = "https://github.com/ZenLunarDev/LunarOS"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+readme = "README.md"
+keywords = ["os", "kernel", "desktop", "rust"]
+categories = ["os", "embedded", "no-std"]
+
+[workspace.dependencies]
+bitflags = "2"
+log = "0.4"
+spin = "0.9"
+crossbeam = "0.8"
+libc = "0.2"
+zerocopy = "0.8"
+byteorder = "1"
+cfg-if = "1"
+memoffset = "0.9"
+static_assertions = "1"
+
+[profile.dev]
+opt-level = 1
+debug = true
+panic = "abort"
+
+[profile.release]
+opt-level = 3
+debug = false
+panic = "abort"
+lto = true
+codegen-units = 1
+
+[profile.dev.package.lunar-kernel]
+opt-level = 3
+
+[profile.dev.package.lunar-memory]
+opt-level = 3

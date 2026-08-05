@@ -1,0 +1,17 @@
+[package]
+name = "lunar-monitor"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Display monitor detection and EDID parsing"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-graphics = { path = "../lunar-graphics" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

@@ -1,0 +1,18 @@
+[package]
+name = "lunar-compositor"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Window compositor with alpha blending and effects"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-render = { path = "../lunar-render" }
+lunar-window = { path = "../lunar-window" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

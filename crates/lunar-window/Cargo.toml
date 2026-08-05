@@ -1,0 +1,18 @@
+[package]
+name = "lunar-window"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Window management: creation, stacking, focus, events"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-render = { path = "../lunar-render" }
+bitflags = "2"
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

@@ -1,0 +1,17 @@
+[package]
+name = "lunar-registry"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "System registry for configuration storage"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-config = { path = "../lunar-config" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

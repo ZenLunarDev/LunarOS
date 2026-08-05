@@ -1,0 +1,18 @@
+[package]
+name = "lunar-terminal"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Terminal emulator with VT100/ANSI support"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-shell = { path = "../lunar-shell" }
+lunar-font = { path = "../lunar-font" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

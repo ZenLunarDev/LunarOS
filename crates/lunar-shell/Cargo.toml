@@ -1,0 +1,18 @@
+[package]
+name = "lunar-shell"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Command shell with job control and piping"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-process = { path = "../lunar-process" }
+lunar-ipc = { path = "../lunar-ipc" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

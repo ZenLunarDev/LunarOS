@@ -1,0 +1,16 @@
+[package]
+name = "lunar-config"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Configuration management with TOML/YAML support"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

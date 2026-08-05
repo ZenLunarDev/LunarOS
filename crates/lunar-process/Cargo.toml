@@ -1,0 +1,19 @@
+[package]
+name = "lunar-process"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Process management: creation, termination, address spaces"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-memory = { path = "../lunar-memory" }
+lunar-hal = { path = "../lunar-hal" }
+bitflags = "2"
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

@@ -1,0 +1,28 @@
+[package]
+name = "lunar-kernel"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Core kernel: scheduler, syscall, IPC, interrupts"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-memory = { path = "../lunar-memory" }
+lunar-hal = { path = "../lunar-hal" }
+lunar-arch = { path = "../lunar-arch" }
+lunar-process = { path = "../lunar-process" }
+lunar-thread = { path = "../lunar-thread" }
+lunar-task = { path = "../lunar-task" }
+lunar-ipc = { path = "../lunar-ipc" }
+lunar-sync = { path = "../lunar-sync" }
+lunar-logger = { path = "../lunar-logger" }
+lunar-debug = { path = "../lunar-debug" }
+bitflags = "2"
+log = "0.4"
+spin = "0.9"
+
+[dev-dependencies]
+log = "0.4"

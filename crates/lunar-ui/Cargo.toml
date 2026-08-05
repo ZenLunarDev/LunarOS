@@ -1,0 +1,19 @@
+[package]
+name = "lunar-ui"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "UI framework with layout, event handling, and theming"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-widget = { path = "../lunar-widget" }
+lunar-theme = { path = "../lunar-theme" }
+lunar-input = { path = "../lunar-input" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

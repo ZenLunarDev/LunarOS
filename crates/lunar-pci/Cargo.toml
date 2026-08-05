@@ -1,0 +1,19 @@
+[package]
+name = "lunar-pci"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "PCI and PCIe bus enumeration and device drivers"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-hal = { path = "../lunar-hal" }
+lunar-memory = { path = "../lunar-memory" }
+bitflags = "2"
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

@@ -1,0 +1,18 @@
+[package]
+name = "lunar-fs"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "LunarFS: 64-bit journaling filesystem with COW support"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-memory = { path = "../lunar-memory" }
+lunar-storage = { path = "../lunar-storage" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

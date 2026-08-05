@@ -1,0 +1,18 @@
+[package]
+name = "lunar-explorer"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "File explorer with tree view and search"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-files = { path = "../lunar-files" }
+lunar-ui = { path = "../lunar-ui" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

@@ -1,0 +1,17 @@
+[package]
+name = "lunar-hal"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Hardware abstraction layer for platform-independent drivers"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-arch = { path = "../lunar-arch" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

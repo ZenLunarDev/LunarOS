@@ -1,0 +1,17 @@
+[package]
+name = "lunar-files"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "File management utilities and file operations"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-fs = { path = "../lunar-fs" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

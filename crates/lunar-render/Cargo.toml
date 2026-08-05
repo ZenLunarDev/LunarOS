@@ -1,0 +1,17 @@
+[package]
+name = "lunar-render"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "2D rendering engine with vector and raster support"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-graphics = { path = "../lunar-graphics" }
+log = "0.4"
+
+[dev-dependencies]
+log = "0.4"

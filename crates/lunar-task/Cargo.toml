@@ -1,0 +1,20 @@
+[package]
+name = "lunar-task"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Task scheduler with preemptive multitasking and SMP support"
+repository = "https://github.com/ZenLunarDev/LunarOS"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lunar-memory = { path = "../lunar-memory" }
+lunar-process = { path = "../lunar-process" }
+lunar-thread = { path = "../lunar-thread" }
+log = "0.4"
+spin = "0.9"
+
+[dev-dependencies]
+log = "0.4"
