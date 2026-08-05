@@ -24,18 +24,19 @@ if (-not $qemuPath) {
     exit 1
 }
 
-$espDir = Join-Path $PSScriptRoot "esp"
-if (-not (Test-Path $espDir)) {
-    New-Item -ItemType Directory -Path $espDir -Force | Out-Null
+$espImg = Join-Path $PSScriptRoot "esp.img"
+if (-not (Test-Path $espImg)) {
+    Write-Host "Creating ESP disk image..."
+    fsutil file createnew $espImg 1048576
 }
 
 Write-Host "Starting LunarOS in QEMU..."
 Write-Host "Kernel: $kernel"
-Write-Host "ESP: $espDir"
+Write-Host "ESP: $espImg"
 
 qemu-system-x86_64 `
     -display sdl `
     -m 512M `
     -kernel $kernel `
     -serial stdio `
-    -drive format=raw,file=fat:rw:$espDir
+    -drive format=raw,file=$espImg
