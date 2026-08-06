@@ -18,13 +18,14 @@ def patch_elf(kernel_path):
     e_shentsize = struct.unpack_from('<H', data, 58)[0]
     e_shnum = struct.unpack_from('<H', data, 60)[0]
     e_shstrndx = struct.unpack_from('<H', data, 62)[0]
+    e_entry = struct.unpack_from('<Q', data, 24)[0]
 
     ph_table_end = e_phoff + e_phentsize * e_phnum
     sh_table_end = e_shoff + e_shentsize * e_shnum
 
-    e_entry = struct.unpack_from('<Q', data, 24)[0]
-
-    note_data = struct.pack('<III', 4, 8, 18) + b'Xen\x00' + struct.pack('<Q', e_entry)
+    note_name = b'Xen\x00'
+    note_desc = struct.pack('<Q', e_entry)
+    note_data = struct.pack('<III', len(note_name), len(note_desc), 18) + note_name + note_desc
     note_size = len(note_data)
 
     shstrtab_sh = e_shoff + e_shstrndx * e_shentsize
@@ -45,7 +46,7 @@ def patch_elf(kernel_path):
                 existing_note_size = struct.unpack_from('<Q', data, sh_offset + 32)[0]
                 if existing_note_offset + existing_note_size <= len(data):
                     existing_note = bytes(data[existing_note_offset:existing_note_offset + existing_note_size])
-                    expected = struct.pack('<III', 4, 4, 18) + b'Xen\x00' + struct.pack('<I', 0x100000)
+                    expected = struct.pack('<III', len(note_name), len(note_desc), 18) + note_name + note_desc
                     if existing_note == expected:
                         print('PVH note already correctly applied, skipping injection.')
                         return
@@ -55,16 +56,17 @@ def patch_elf(kernel_path):
     new_name_offset_in_shstrtab = len(original_shstrtab)
     extended_shstrtab = original_shstrtab + new_name
 
-    note_file_offset = sh_table_end + e_shentsize
+    shift = e_shentsize + note_size + len(extended_shstrtab) - (shstrtab_size - len(original_shstrtab))
 
-    data.extend(b'\x00' * e_shentsize)
-    data.extend(note_data)
+    data.extend(b'\x00' * shift)
 
-    new_shstrtab_offset = len(data)
-    data.extend(extended_shstrtab)
+    new_shstrtab_offset = shstrtab_file_offset
+    data[new_shstrtab_offset:new_shstrtab_offset + len(extended_shstrtab)] = extended_shstrtab
 
     struct.pack_into('<Q', data, shstrtab_sh + 24, new_shstrtab_offset)
     struct.pack_into('<Q', data, shstrtab_sh + 32, len(extended_shstrtab))
+
+    note_file_offset = sh_table_end
 
     section_header = struct.pack('<IIQQQQIIQQ',
         new_name_offset_in_shstrtab,
@@ -79,6 +81,8 @@ def patch_elf(kernel_path):
         0,
     )
     data[sh_table_end:sh_table_end + len(section_header)] = section_header
+
+    data[note_file_offset:note_file_offset + note_size] = note_data
 
     ph_entry = struct.pack('<IIQQQQQQ',
         4,
