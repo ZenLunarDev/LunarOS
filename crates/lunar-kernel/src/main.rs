@@ -2,17 +2,19 @@
 #![no_main]
 
 #[no_mangle]
-pub extern "C" fn _start() -> ! {
+pub extern "C" fn kernel_start() -> ! {
     unsafe {
         core::arch::asm!("mov rsp, {}", in(reg) STACK_TOP);
+        lunar_hal::serial::write_str("RSP set\r\n");
         lunar_hal::serial::init();
         lunar_hal::serial::write_str("LunarOS booting...\r\n");
         lunar_kernel::init();
+        lunar_hal::serial::write_str("Kernel initialized. Starting scheduler...\r\n");
     }
 
     loop {
         unsafe {
-            core::arch::asm!("hlt");
+            lunar_arch::halt();
         }
     }
 }
@@ -24,4 +26,4 @@ fn panic(info: &core::panic::PanicInfo) -> ! {
 }
 
 /// Stack top address for the kernel stack.
-static STACK_TOP: usize = 0x200000;
+static STACK_TOP: usize = 0x300000;

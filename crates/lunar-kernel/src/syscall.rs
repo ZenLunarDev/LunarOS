@@ -98,9 +98,44 @@ impl SyscallReturn {
     }
 }
 
+/// Syscall table entry.
+#[derive(Debug, Clone, Copy)]
+pub struct SyscallEntry {
+    /// The handler function.
+    pub handler: fn(SyscallArgs) -> SyscallReturn,
+    /// The name of the syscall.
+    pub name: &'static str,
+}
+
+static mut SYSCALL_TABLE: [Option<SyscallEntry>; MAX_SYSCALLS] = [None; MAX_SYSCALLS];
+
 /// Initializes the system call interface.
 pub fn init() {
     log::info!("System call interface initialized");
+
+    // Register syscalls
+    register_syscall(SyscallNumber::new(0), syscall_read, "read");
+    register_syscall(SyscallNumber::new(1), syscall_write, "write");
+    register_syscall(SyscallNumber::new(2), syscall_exit, "exit");
+    register_syscall(SyscallNumber::new(3), syscall_yield, "yield");
+    register_syscall(SyscallNumber::new(4), syscall_clone, "clone");
+    register_syscall(SyscallNumber::new(5), syscall_waitpid, "waitpid");
+    register_syscall(SyscallNumber::new(6), syscall_mmap, "mmap");
+    register_syscall(SyscallNumber::new(7), syscall_munmap, "munmap");
+    register_syscall(SyscallNumber::new(8), syscall_open, "open");
+    register_syscall(SyscallNumber::new(9), syscall_close, "close");
+    register_syscall(SyscallNumber::new(12), syscall_stat, "stat");
+    register_syscall(SyscallNumber::new(15), syscall_mprotect, "mprotect");
+}
+
+/// Registers a syscall handler.
+pub fn register_syscall(number: SyscallNumber, handler: fn(SyscallArgs) -> SyscallReturn, name: &'static str) {
+    let num = number.as_usize();
+    if num < MAX_SYSCALLS {
+        unsafe {
+            SYSCALL_TABLE[num] = Some(SyscallEntry { handler, name });
+        }
+    }
 }
 
 /// Handles a system call entry.
@@ -114,84 +149,69 @@ pub unsafe fn handle_syscall(
     number: SyscallNumber,
     args: SyscallArgs,
 ) -> SyscallReturn {
-    match number.as_usize() {
-        0 => syscall_read(args),
-        1 => syscall_write(args),
-        2 => syscall_exit(args),
-        3 => syscall_yield(args),
-        4 => syscall_clone(args),
-        5 => syscall_waitpid(args),
-        6 => syscall_mmap(args),
-        7 => syscall_munmap(args),
-        8 => syscall_open(args),
-        9 => syscall_close(args),
-        10 => syscall_read(args),
-        11 => syscall_write(args),
-        12 => syscall_stat(args),
-        13 => syscall_fstat(args),
-        14 => syscall_lseek(args),
-        15 => syscall_mprotect(args),
-        16 => syscall_prctl(args),
-        _ => SyscallReturn::error(38), // ENOSYS
+    let num = number.as_usize();
+    if num >= MAX_SYSCALLS {
+        return SyscallReturn::error(38); // ENOSYS
+    }
+
+    unsafe {
+        if let Some(entry) = &SYSCALL_TABLE[num] {
+            log::trace!("Syscall: {} ({}), args: {:x} {:x} {:x}", entry.name, num, args.arg0, args.arg1, args.arg2);
+            (entry.handler)(args)
+        } else {
+            log::warn!("Unknown syscall: {}", num);
+            SyscallReturn::error(38) // ENOSYS
+        }
     }
 }
 
-fn syscall_read(args: SyscallArgs) -> SyscallReturn {
-    SyscallReturn::error(38)
+fn syscall_read(_args: SyscallArgs) -> SyscallReturn {
+    SyscallReturn::error(38) // ENOSYS
 }
 
-fn syscall_write(args: SyscallArgs) -> SyscallReturn {
-    SyscallReturn::error(38)
+fn syscall_write(_args: SyscallArgs) -> SyscallReturn {
+    SyscallReturn::error(38) // ENOSYS
 }
 
 fn syscall_exit(args: SyscallArgs) -> SyscallReturn {
+    let code = args.arg0 as i32;
+    log::info!("Process exited with code {}", code);
     SyscallReturn::ok(0)
 }
 
-fn syscall_yield(args: SyscallArgs) -> SyscallReturn {
+fn syscall_yield(_args: SyscallArgs) -> SyscallReturn {
+    crate::scheduler::yield_current_task();
     SyscallReturn::ok(0)
 }
 
-fn syscall_clone(args: SyscallArgs) -> SyscallReturn {
-    SyscallReturn::error(38)
+fn syscall_clone(_args: SyscallArgs) -> SyscallReturn {
+    SyscallReturn::error(38) // ENOSYS
 }
 
-fn syscall_waitpid(args: SyscallArgs) -> SyscallReturn {
-    SyscallReturn::error(38)
+fn syscall_waitpid(_args: SyscallArgs) -> SyscallReturn {
+    SyscallReturn::error(38) // ENOSYS
 }
 
-fn syscall_mmap(args: SyscallArgs) -> SyscallReturn {
-    SyscallReturn::error(38)
+fn syscall_mmap(_args: SyscallArgs) -> SyscallReturn {
+    SyscallReturn::error(38) // ENOSYS
 }
 
-fn syscall_munmap(args: SyscallArgs) -> SyscallReturn {
-    SyscallReturn::error(38)
+fn syscall_munmap(_args: SyscallArgs) -> SyscallReturn {
+    SyscallReturn::error(38) // ENOSYS
 }
 
-fn syscall_open(args: SyscallArgs) -> SyscallReturn {
-    SyscallReturn::error(38)
+fn syscall_open(_args: SyscallArgs) -> SyscallReturn {
+    SyscallReturn::error(38) // ENOSYS
 }
 
-fn syscall_close(args: SyscallArgs) -> SyscallReturn {
-    SyscallReturn::error(38)
+fn syscall_close(_args: SyscallArgs) -> SyscallReturn {
+    SyscallReturn::error(38) // ENOSYS
 }
 
-fn syscall_stat(args: SyscallArgs) -> SyscallReturn {
-    SyscallReturn::error(38)
+fn syscall_stat(_args: SyscallArgs) -> SyscallReturn {
+    SyscallReturn::error(38) // ENOSYS
 }
 
-fn syscall_fstat(args: SyscallArgs) -> SyscallReturn {
-    SyscallReturn::error(38)
-}
-
-fn syscall_lseek(args: SyscallArgs) -> SyscallReturn {
-    SyscallReturn::error(38)
-}
-
-fn syscall_mprotect(args: SyscallArgs) -> SyscallReturn {
-    SyscallReturn::error(38)
-}
-
-fn syscall_prctl(args: SyscallArgs) -> SyscallReturn {
-    SyscallReturn::error(38)
+fn syscall_mprotect(_args: SyscallArgs) -> SyscallReturn {
+    SyscallReturn::error(38) // ENOSYS
 }

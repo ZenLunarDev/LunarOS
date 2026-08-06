@@ -22,7 +22,9 @@ def patch_elf(kernel_path):
     ph_table_end = e_phoff + e_phentsize * e_phnum
     sh_table_end = e_shoff + e_shentsize * e_shnum
 
-    note_data = struct.pack('<III', 4, 4, 18) + b'Xen\x00' + struct.pack('<I', 0x100000)
+    e_entry = struct.unpack_from('<Q', data, 24)[0]
+
+    note_data = struct.pack('<III', 4, 8, 18) + b'Xen\x00' + struct.pack('<Q', e_entry)
     note_size = len(note_data)
 
     shstrtab_sh = e_shoff + e_shstrndx * e_shentsize

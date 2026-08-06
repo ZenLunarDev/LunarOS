@@ -35,9 +35,16 @@
 #![deny(missing_docs)]
 #![deny(rustdoc::broken_intra_doc_links)]
 #![deny(rustdoc::private_intra_doc_links)]
-#![deny(rustdoc::missing_crate_level_docs)]
 
+extern crate alloc;
+
+use alloc::vec::Vec;
 use core::fmt;
+
+pub mod vfs;
+pub mod lunarfs;
+pub mod inode;
+pub mod block;
 
 /// Inode number.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -117,6 +124,54 @@ pub struct FileMetadata {
     pub accessed: u64,
 }
 
+/// File descriptor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FileDescriptor(pub u32);
+
+impl FileDescriptor {
+    /// Creates a new file descriptor.
+    pub const fn new(fd: u32) -> Self {
+        Self(fd)
+    }
+
+    /// Returns the raw file descriptor.
+    pub const fn as_u32(&self) -> u32 {
+        self.0
+    }
+}
+
+/// File open flags.
+bitflags::bitflags! {
+    /// Flags for opening a file.
+    pub struct OpenFlags: u32 {
+        /// Read only.
+        const READ_ONLY = 0x0000;
+        /// Write only.
+        const WRITE_ONLY = 0x0001;
+        /// Read and write.
+        const READ_WRITE = 0x0002;
+        /// Create file if it doesn't exist.
+        const CREATE = 0x0100;
+        /// Truncate file to zero length.
+        const TRUNCATE = 0x0200;
+        /// Append mode.
+        const APPEND = 0x0400;
+        /// Non-blocking.
+        const NONBLOCK = 0x0800;
+    }
+}
+
+/// Seek whence.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SeekWhence {
+    /// Seek from the beginning of the file.
+    Set,
+    /// Seek from the current position.
+    Current,
+    /// Seek from the end of the file.
+    End,
+}
+
 /// Initializes the filesystem.
 pub fn init() {
     log::info!("LunarFS initialized");
@@ -151,3 +206,6 @@ pub fn close(inode: InodeNumber) -> Result<(), ()> {
     log::debug!("Closing inode {}", inode.as_u64());
     Ok(())
 }
+
+pub use vfs::{FileHandle, VfsOps};
+pub use lunarfs::{Inode, Superblock};

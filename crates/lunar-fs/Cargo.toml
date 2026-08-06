@@ -13,6 +13,7 @@ path = "src/lib.rs"
 lunar-memory = { path = "../lunar-memory" }
 lunar-storage = { path = "../lunar-storage" }
 log = "0.4"
+bitflags = "2"
 
 [dev-dependencies]
 log = "0.4"

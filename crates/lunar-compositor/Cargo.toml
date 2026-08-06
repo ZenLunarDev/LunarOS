@@ -10,6 +10,7 @@ repository = "https://github.com/ZenLunarDev/LunarOS"
 path = "src/lib.rs"
 
 [dependencies]
+lunar-graphics = { path = "../lunar-graphics" }
 lunar-render = { path = "../lunar-render" }
 lunar-window = { path = "../lunar-window" }
 log = "0.4"

@@ -7,7 +7,7 @@
 //!
 //! In UEFI mode, the bootloader:
 //! 1. Gets the UEFI system table and boot services
-//! 2. Enumerates memory maps
+//! 2. Enumerates memory map
 //! 3. Sets up the framebuffer for graphics output
 //! 4. Loads the kernel image into memory
 //! 5. Passes control to the kernel entry point
@@ -132,6 +132,242 @@ pub enum MemoryType {
     FirmwarePersistent = 9,
 }
 
+/// UEFI system table header.
+#[derive(Debug, Clone, Copy)]
+#[repr(C, packed)]
+pub struct EfiSystemTableHeader {
+    /// The signature.
+    pub signature: u64,
+    /// The revision.
+    pub revision: u32,
+    /// The header size.
+    pub header_size: u32,
+    /// The CRC32 checksum.
+    pub crc32: u32,
+    /// Reserved.
+    pub reserved: u32,
+}
+
+/// UEFI boot services table.
+#[derive(Debug, Clone, Copy)]
+#[repr(C, packed)]
+pub struct EfiBootServices {
+    /// Header.
+    pub header: EfiSystemTableHeader,
+    /// Raise TPL.
+    pub raise_tpl: usize,
+    /// Restore TPL.
+    pub restore_tpl: usize,
+    /// Allocate pages.
+    pub allocate_pages: usize,
+    /// Free pages.
+    pub free_pages: usize,
+    /// Get memory map.
+    pub get_memory_map: usize,
+    /// Allocate pool.
+    pub allocate_pool: usize,
+    /// Free pool.
+    pub free_pool: usize,
+    /// Create event.
+    pub create_event: usize,
+    /// Set timer.
+    pub set_timer: usize,
+    /// Wait for event.
+    pub wait_for_event: usize,
+    /// Signal event.
+    pub signal_event: usize,
+    /// Close event.
+    pub close_event: usize,
+    /// Check event.
+    pub check_event: usize,
+    /// Install protocol interface.
+    pub install_protocol_interface: usize,
+    /// Reinstall protocol interface.
+    pub reinstall_protocol_interface: usize,
+    /// Uninstall protocol interface.
+    pub uninstall_protocol_interface: usize,
+    /// Handle protocol.
+    pub handle_protocol: usize,
+    /// Reserved.
+    pub reserved: usize,
+    /// Register protocol notify.
+    pub register_protocol_notify: usize,
+    /// Locate handle.
+    pub locate_handle: usize,
+    /// Locate device path.
+    pub locate_device_path: usize,
+    /// Install configuration table.
+    pub install_configuration_table: usize,
+    /// Load image.
+    pub load_image: usize,
+    /// Start image.
+    pub start_image: usize,
+    /// Exit.
+    pub exit: usize,
+    /// Unload image.
+    pub unload_image: usize,
+    /// Exit boot services.
+    pub exit_boot_services: usize,
+}
+
+/// UEFI runtime services table.
+#[derive(Debug, Clone, Copy)]
+#[repr(C, packed)]
+pub struct EfiRuntimeServices {
+    /// Header.
+    pub header: EfiSystemTableHeader,
+    /// Get time.
+    pub get_time: usize,
+    /// Set time.
+    pub set_time: usize,
+    /// Get wakeup time.
+    pub get_wakeup_time: usize,
+    /// Set wakeup time.
+    pub set_wakeup_time: usize,
+    /// Get variable.
+    pub get_variable: usize,
+    /// Get next variable name.
+    pub get_next_variable_name: usize,
+    /// Set variable.
+    pub set_variable: usize,
+    /// Get high resolution tsc.
+    pub get_high_resolution_ticks_per_second: usize,
+    /// Reset system.
+    pub reset_system: usize,
+}
+
+/// UEFI system table.
+#[derive(Debug, Clone, Copy)]
+#[repr(C, packed)]
+pub struct EfiSystemTable {
+    /// The firmware vendor string.
+    pub firmware_vendor: u64,
+    /// The firmware revision.
+    pub firmware_revision: u32,
+    /// The console in handle.
+    pub console_in_handle: usize,
+    /// The console in protocol.
+    pub console_in_protocol: usize,
+    /// The console out handle.
+    pub console_out_handle: usize,
+    /// The console out protocol.
+    pub console_out_protocol: usize,
+    /// The standard error handle.
+    pub standard_error_handle: usize,
+    /// The standard error protocol.
+    pub standard_error_protocol: usize,
+    /// The runtime services.
+    pub runtime_services: *const EfiRuntimeServices,
+    /// The boot services.
+    pub boot_services: *const EfiBootServices,
+}
+
+/// UEFI GUID.
+#[derive(Debug, Clone, Copy)]
+#[repr(C, packed)]
+pub struct EfiGuid {
+    /// The data1 field.
+    pub data1: u32,
+    /// The data2 field.
+    pub data2: u16,
+    /// The data3 field.
+    pub data3: u16,
+    /// The data4 field.
+    pub data4: [u8; 8],
+}
+
+impl EfiGuid {
+    /// Creates a new GUID.
+    pub const fn new(data1: u32, data2: u16, data3: u16, data4: [u8; 8]) -> Self {
+        Self {
+            data1,
+            data2,
+            data3,
+            data4,
+        }
+    }
+}
+
+/// Graphics Output Protocol (GOP) mode.
+#[derive(Debug, Clone, Copy)]
+#[repr(C, packed)]
+pub struct EfiGraphicsOutputModeInfo {
+    /// The version.
+    pub version: u32,
+    /// The horizontal resolution.
+    pub horizontal_resolution: u32,
+    /// The vertical resolution.
+    pub vertical_resolution: u32,
+    /// The pixel format.
+    pub pixel_format: EfiGraphicsPixelFormat,
+    /// The pixel bitmask.
+    pub pixel_bitmask: EfiGraphicsPixelBitmask,
+    /// The pixels per scan line.
+    pub pixels_per_scan_line: u32,
+}
+
+/// Graphics pixel format.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u32)]
+pub enum EfiGraphicsPixelFormat {
+    /// Red, green, blue, reserved.
+    Rgb = 0,
+    /// Blue, green, red, reserved.
+    Bgr = 1,
+    /// Bit mask.
+    BitMask = 2,
+    /// Blt only.
+    BltOnly = 3,
+    /// Pixel format maximum.
+    Max,
+}
+
+/// Graphics pixel bitmask.
+#[derive(Debug, Clone, Copy)]
+#[repr(C, packed)]
+pub struct EfiGraphicsPixelBitmask {
+    /// The red mask.
+    pub red_mask: u32,
+    /// The green mask.
+    pub green_mask: u32,
+    /// The blue mask.
+    pub blue_mask: u32,
+    /// The reserved mask.
+    pub reserved_mask: u32,
+}
+
+/// Graphics Output Protocol (GOP) mode data.
+#[derive(Debug, Clone, Copy)]
+#[repr(C, packed)]
+pub struct EfiGraphicsOutputMode {
+    /// The number of modes.
+    pub max_mode: u32,
+    /// The current mode.
+    pub mode: u32,
+    /// The mode information.
+    pub info: *const EfiGraphicsOutputModeInfo,
+    /// The size of the mode information.
+    pub size_of_info: usize,
+    /// The framebuffer base address.
+    pub framebuffer_base: usize,
+    /// The framebuffer size.
+    pub framebuffer_size: usize,
+}
+
+/// Graphics Output Protocol (GOP).
+#[derive(Debug, Clone, Copy)]
+#[repr(C, packed)]
+pub struct EfiGraphicsOutputProtocol {
+    /// Query mode.
+    pub query_mode: usize,
+    /// Set mode.
+    pub set_mode: usize,
+    /// Blt (block transfer).
+    pub blt: usize,
+    /// The mode data.
+    pub mode: *mut EfiGraphicsOutputMode,
+}
+
 /// Initializes the bootloader.
 ///
 /// This function performs early system initialization including:
@@ -141,7 +377,7 @@ pub enum MemoryType {
 /// 4. Loading the kernel
 /// 5. Passing control to the kernel
 pub fn init() {
-    // Bootloader initialized
+    log::info!("Bootloader initialized");
 }
 
 /// Detects the boot mode.
@@ -163,9 +399,18 @@ pub fn parse_memory_map(
     let mut count = 0;
     let mut offset = 0;
     while offset + entry_size <= memory_map_size {
-        let _entry = unsafe {
+        let entry = unsafe {
             &*(memory_map_ptr as *const MemoryMapEntry).add(offset / entry_size)
         };
+        let base_addr = entry.base_addr;
+        let length = entry.length;
+        let memory_type = entry.memory_type;
+        log::debug!(
+            "Memory region: 0x{:x} - 0x{:x}, type: {:?}",
+            base_addr,
+            base_addr + length,
+            memory_type
+        );
         count += 1;
         offset += entry_size;
     }
@@ -180,6 +425,7 @@ pub fn setup_framebuffer(
     height: u32,
     pitch: u32,
 ) -> (usize, u32, u32, u32) {
+    log::info!("Setting up framebuffer: {}x{}", width, height);
     (0, width, height, pitch)
 }
 
@@ -187,6 +433,7 @@ pub fn setup_framebuffer(
 ///
 /// Returns the kernel load address and size.
 pub fn load_kernel() -> (usize, usize) {
+    log::info!("Loading kernel image");
     (0, 0)
 }
 
@@ -199,9 +446,48 @@ pub fn load_kernel() -> (usize, usize) {
 /// The kernel must be properly loaded in memory and the boot
 /// information must be valid before calling this function.
 pub unsafe fn enter_kernel(kernel_entry: usize, boot_info: &BootInfo) -> ! {
-    loop {
-        unsafe {
-            core::arch::asm!("hlt");
-        }
+    log::info!("Entering kernel at 0x{:x}", kernel_entry);
+
+    // Set up the boot info pointer for the kernel
+    let boot_info_ptr = boot_info as *const BootInfo as usize;
+
+    unsafe {
+        core::arch::asm!(
+            "mov rdi, {}",
+            "mov rsp, 0x200000",
+            "jmp {}",
+            in(reg) boot_info_ptr,
+            in(reg) kernel_entry,
+            options(noreturn)
+        );
     }
+}
+
+/// Gets the UEFI system table.
+///
+/// # Safety
+///
+/// This function must only be called from UEFI environment.
+pub unsafe fn get_system_table() -> Option<*const EfiSystemTable> {
+    None
+}
+
+/// Gets the UEFI memory map.
+///
+/// # Safety
+///
+/// This function must only be called from UEFI environment with
+/// valid boot services available.
+pub unsafe fn get_memory_map() -> Option<(*const MemoryMapEntry, usize, usize)> {
+    None
+}
+
+/// Gets the GOP (Graphics Output Protocol) for framebuffer setup.
+///
+/// # Safety
+///
+/// This function must only be called from UEFI environment with
+/// valid boot services available.
+pub unsafe fn get_gop() -> Option<*const EfiGraphicsOutputProtocol> {
+    None
 }

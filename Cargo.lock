@@ -99,6 +99,7 @@ name = "lunar-compositor"
 version = "0.1.0"
 dependencies = [
  "log",
+ "lunar-graphics",
  "lunar-render",
  "lunar-window",
 ]
@@ -180,6 +181,7 @@ dependencies = [
 name = "lunar-fs"
 version = "0.1.0"
 dependencies = [
+ "bitflags",
  "log",
  "lunar-memory",
  "lunar-storage",
