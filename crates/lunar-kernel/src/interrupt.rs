@@ -282,11 +282,131 @@ pub unsafe fn dispatch(number: InterruptNumber, flags: InterruptFlags) {
     }
 }
 
+/// Assembly-callable interrupt dispatcher.
+///
+/// # Safety
+///
+/// This function is called from assembly interrupt stubs with the
+/// vector number in RDI. It must not access user-space memory.
+#[no_mangle]
+pub unsafe extern "C" fn interrupt_dispatch(vector: u32) {
+    let num = vector as usize;
+    if let Some(handler) = unsafe { INTERRUPT_HANDLERS[num] } {
+        handler(InterruptNumber(vector), InterruptFlags { enabled: true, user_mode: false });
+    }
+}
+
 /// Sets a generic interrupt handler.
 fn set_interrupt_handler(vector: usize, handler: fn(InterruptNumber, InterruptFlags)) {
     unsafe {
-        IDT.set_entry(vector, handler as usize, 0x08, 0x8E);
+        IDT.set_entry(vector, stub_address(vector), 0x08, 0x8E);
     }
+}
+
+/// Returns the address of the assembly stub for the given vector.
+fn stub_address(vector: usize) -> usize {
+    match vector {
+        0 => interrupt_stub_0 as usize,
+        1 => interrupt_stub_1 as usize,
+        2 => interrupt_stub_2 as usize,
+        3 => interrupt_stub_3 as usize,
+        4 => interrupt_stub_4 as usize,
+        5 => interrupt_stub_5 as usize,
+        6 => interrupt_stub_6 as usize,
+        7 => interrupt_stub_7 as usize,
+        8 => interrupt_stub_8 as usize,
+        9 => interrupt_stub_9 as usize,
+        10 => interrupt_stub_10 as usize,
+        11 => interrupt_stub_11 as usize,
+        12 => interrupt_stub_12 as usize,
+        13 => interrupt_stub_13 as usize,
+        14 => interrupt_stub_14 as usize,
+        15 => interrupt_stub_15 as usize,
+        16 => interrupt_stub_16 as usize,
+        17 => interrupt_stub_17 as usize,
+        18 => interrupt_stub_18 as usize,
+        19 => interrupt_stub_19 as usize,
+        20 => interrupt_stub_20 as usize,
+        21 => interrupt_stub_21 as usize,
+        22 => interrupt_stub_22 as usize,
+        23 => interrupt_stub_23 as usize,
+        24 => interrupt_stub_24 as usize,
+        25 => interrupt_stub_25 as usize,
+        26 => interrupt_stub_26 as usize,
+        27 => interrupt_stub_27 as usize,
+        28 => interrupt_stub_28 as usize,
+        29 => interrupt_stub_29 as usize,
+        30 => interrupt_stub_30 as usize,
+        31 => interrupt_stub_31 as usize,
+        32 => interrupt_stub_32 as usize,
+        33 => interrupt_stub_33 as usize,
+        34 => interrupt_stub_34 as usize,
+        35 => interrupt_stub_35 as usize,
+        36 => interrupt_stub_36 as usize,
+        37 => interrupt_stub_37 as usize,
+        38 => interrupt_stub_38 as usize,
+        39 => interrupt_stub_39 as usize,
+        40 => interrupt_stub_40 as usize,
+        41 => interrupt_stub_41 as usize,
+        42 => interrupt_stub_42 as usize,
+        43 => interrupt_stub_43 as usize,
+        44 => interrupt_stub_44 as usize,
+        45 => interrupt_stub_45 as usize,
+        46 => interrupt_stub_46 as usize,
+        47 => interrupt_stub_47 as usize,
+        _ => 0,
+    }
+}
+
+extern {
+    fn interrupt_stub_0();
+    fn interrupt_stub_1();
+    fn interrupt_stub_2();
+    fn interrupt_stub_3();
+    fn interrupt_stub_4();
+    fn interrupt_stub_5();
+    fn interrupt_stub_6();
+    fn interrupt_stub_7();
+    fn interrupt_stub_8();
+    fn interrupt_stub_9();
+    fn interrupt_stub_10();
+    fn interrupt_stub_11();
+    fn interrupt_stub_12();
+    fn interrupt_stub_13();
+    fn interrupt_stub_14();
+    fn interrupt_stub_15();
+    fn interrupt_stub_16();
+    fn interrupt_stub_17();
+    fn interrupt_stub_18();
+    fn interrupt_stub_19();
+    fn interrupt_stub_20();
+    fn interrupt_stub_21();
+    fn interrupt_stub_22();
+    fn interrupt_stub_23();
+    fn interrupt_stub_24();
+    fn interrupt_stub_25();
+    fn interrupt_stub_26();
+    fn interrupt_stub_27();
+    fn interrupt_stub_28();
+    fn interrupt_stub_29();
+    fn interrupt_stub_30();
+    fn interrupt_stub_31();
+    fn interrupt_stub_32();
+    fn interrupt_stub_33();
+    fn interrupt_stub_34();
+    fn interrupt_stub_35();
+    fn interrupt_stub_36();
+    fn interrupt_stub_37();
+    fn interrupt_stub_38();
+    fn interrupt_stub_39();
+    fn interrupt_stub_40();
+    fn interrupt_stub_41();
+    fn interrupt_stub_42();
+    fn interrupt_stub_43();
+    fn interrupt_stub_44();
+    fn interrupt_stub_45();
+    fn interrupt_stub_46();
+    fn interrupt_stub_47();
 }
 
 /// IDT pointer for LIDT instruction.
