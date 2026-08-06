@@ -28,6 +28,9 @@ def patch_elf(kernel_path):
     note_data = struct.pack('<III', len(note_name), len(note_desc), 18) + note_name + note_desc
     note_size = len(note_data)
 
+    new_name = b'.note.qemu\x00'
+    new_name_offset_in_shstrtab = 0  # will be set after extending shstrtab
+
     shstrtab_sh = e_shoff + e_shstrndx * e_shentsize
     shstrtab_file_offset = struct.unpack_from('<Q', data, shstrtab_sh + 24)[0]
     shstrtab_size = struct.unpack_from('<Q', data, shstrtab_sh + 32)[0]
@@ -52,21 +55,24 @@ def patch_elf(kernel_path):
                         return
                 break
 
-    new_name = b'.note.qemu\x00'
-    new_name_offset_in_shstrtab = len(original_shstrtab)
     extended_shstrtab = original_shstrtab + new_name
+    new_shstrtab_size = len(extended_shstrtab)
+    new_name_offset_in_shstrtab = shstrtab_size
 
-    shift = e_shentsize + note_size + len(extended_shstrtab) - (shstrtab_size - len(original_shstrtab))
+    total_extra = e_shentsize + note_size + (new_shstrtab_size - shstrtab_size)
 
-    data.extend(b'\x00' * shift)
+    old_len = len(data)
+    data.extend(b'\x00' * total_extra)
+    data[sh_table_end + total_extra:old_len + total_extra] = data[sh_table_end:old_len]
+    data[sh_table_end:sh_table_end + total_extra] = b'\x00' * total_extra
 
-    new_shstrtab_offset = shstrtab_file_offset
-    data[new_shstrtab_offset:new_shstrtab_offset + len(extended_shstrtab)] = extended_shstrtab
+    new_shstrtab_offset = shstrtab_file_offset + total_extra
+    data[new_shstrtab_offset:new_shstrtab_offset + new_shstrtab_size] = extended_shstrtab
 
     struct.pack_into('<Q', data, shstrtab_sh + 24, new_shstrtab_offset)
-    struct.pack_into('<Q', data, shstrtab_sh + 32, len(extended_shstrtab))
+    struct.pack_into('<Q', data, shstrtab_sh + 32, new_shstrtab_size)
 
-    note_file_offset = sh_table_end
+    note_file_offset = sh_table_end + e_shentsize
 
     section_header = struct.pack('<IIQQQQIIQQ',
         new_name_offset_in_shstrtab,
@@ -95,6 +101,18 @@ def patch_elf(kernel_path):
         4,
     )
     data[ph_table_end:ph_table_end + len(ph_entry)] = ph_entry
+
+    for i in range(e_shnum):
+        sh_offset = e_shoff + i * e_shentsize
+        sh_offset_field = struct.unpack_from('<Q', data, sh_offset + 24)[0]
+        if sh_offset_field >= sh_table_end:
+            struct.pack_into('<Q', data, sh_offset + 24, sh_offset_field + total_extra)
+
+    for i in range(e_phnum):
+        ph_offset = e_phoff + i * e_phentsize
+        p_offset_field = struct.unpack_from('<Q', data, ph_offset + 8)[0]
+        if p_offset_field >= sh_table_end:
+            struct.pack_into('<Q', data, ph_offset + 8, p_offset_field + total_extra)
 
     struct.pack_into('<H', data, 56, e_phnum + 1)
     struct.pack_into('<H', data, 60, e_shnum + 1)

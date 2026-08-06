@@ -122,49 +122,71 @@ static mut INTERRUPT_HANDLERS: [Option<InterruptHandler>; 256] = [None; 256];
 
 /// Initializes the interrupt subsystem.
 pub fn init() {
-    log::info!("Initializing interrupt subsystem");
-
-    // Set up exception handlers
-    for i in 0..32 {
-        set_interrupt_handler(i, exception_handler);
-    }
-
-    // Set up IRQ handlers
-    for i in 32..48 {
-        set_interrupt_handler(i, irq_handler);
-    }
-
-    // Register timer handler for preemptive scheduling
+    set_handlers();
+    init_pic();
+    init_timer();
     unsafe {
-        irq::register_handler(irq::Irq::Timer, timer_handler, "timer");
+        load_idt_impl();
     }
-
-    // Load the IDT
-    unsafe {
-        load_idt();
-    }
-
-    // Initialize the PIC
-    unsafe {
-        irq::init_pic();
-    }
-
-    // Unmask the timer IRQ
-    unsafe {
-        irq::unmask_irq(irq::Irq::Timer);
-    }
-
-    // Initialize the timer
-    unsafe {
-        timer::init();
-    }
-
-    // Enable interrupts
     unsafe {
         lunar_arch::enable_interrupts();
     }
+}
 
-    log::info!("Interrupt subsystem initialized");
+/// Loads the interrupt descriptor table.
+pub unsafe fn load_idt() {
+    unsafe { load_idt_impl(); }
+}
+
+/// Enables interrupts.
+pub fn enable() {
+    unsafe {
+        lunar_arch::enable_interrupts();
+    }
+}
+
+/// Sets up exception and IRQ handlers.
+pub fn set_handlers() {
+    for i in 0..32 {
+        set_interrupt_handler(i, exception_handler);
+    }
+    for i in 32..48 {
+        set_interrupt_handler(i, irq_handler);
+    }
+    unsafe {
+        irq::register_handler(irq::Irq::Timer, timer_handler, "timer");
+    }
+}
+
+/// Initializes the PIC.
+pub fn init_pic() {
+    unsafe {
+        irq::init_pic();
+    }
+    unsafe {
+        irq::unmask_irq(irq::Irq::Timer);
+    }
+}
+
+/// Initializes the timer.
+pub fn init_timer() {
+    unsafe {
+        timer::init();
+    }
+}
+
+unsafe fn load_idt_impl() {
+    let ptr = IdtPointer {
+        limit: (core::mem::size_of::<InterruptDescriptorTable>() - 1) as u16,
+        base: unsafe { &IDT as *const InterruptDescriptorTable as usize },
+    };
+    unsafe {
+        core::arch::asm!(
+            "lidt [{}]",
+            in(reg) &ptr,
+            options(nostack, preserves_flags)
+        );
+    }
 }
 
 /// Sets an interrupt handler.
@@ -177,15 +199,15 @@ pub unsafe fn register_handler(number: InterruptNumber, handler: InterruptHandle
     unsafe {
         INTERRUPT_HANDLERS[num] = Some(handler);
     }
-    log::debug!("Registered interrupt handler for vector {}", num);
 }
 
 /// Dispatches an interrupt.
 ///
 /// # Safety
 ///
-/// This function is called from assembly interrupt entry code.
-/// It must preserve all callee-saved registers.
+/// This function is called from interrupt context with user-space
+/// registers saved on the stack. It must not access user-space
+/// memory without proper validation.
 pub unsafe fn dispatch(number: InterruptNumber, flags: InterruptFlags) {
     let num = number.as_u32() as usize;
     if let Some(handler) = unsafe { INTERRUPT_HANDLERS[num] } {
@@ -199,21 +221,6 @@ pub unsafe fn dispatch(number: InterruptNumber, flags: InterruptFlags) {
 fn set_interrupt_handler(vector: usize, handler: fn(InterruptNumber, InterruptFlags)) {
     unsafe {
         IDT.set_entry(vector, handler as usize, 0x08, 0x8E);
-    }
-}
-
-/// Loads the interrupt descriptor table.
-unsafe fn load_idt() {
-    let ptr = IdtPointer {
-        limit: (core::mem::size_of::<InterruptDescriptorTable>() - 1) as u16,
-        base: unsafe { &IDT as *const InterruptDescriptorTable as usize },
-    };
-    unsafe {
-        core::arch::asm!(
-            "lidt [{}]",
-            in(reg) &ptr,
-            options(nostack, preserves_flags)
-        );
     }
 }
 
@@ -273,20 +280,6 @@ fn irq_handler(number: InterruptNumber, flags: InterruptFlags) {
 /// Timer interrupt handler.
 fn timer_handler() {
     crate::scheduler::schedule();
-}
-
-/// Enables interrupts.
-pub fn enable() {
-    unsafe {
-        lunar_arch::enable_interrupts();
-    }
-}
-
-/// Disables interrupts.
-pub fn disable() {
-    unsafe {
-        lunar_arch::disable_interrupts();
-    }
 }
 
 /// Checks if interrupts are currently enabled.

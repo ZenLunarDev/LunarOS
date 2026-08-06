@@ -237,7 +237,7 @@ impl Scheduler {
 
     /// Initializes the scheduler.
     pub fn init(&mut self) {
-        log::info!("Scheduler initialized with {} CPUs", self.cpu_count);
+        // log::info!("Scheduler initialized with {} CPUs", self.cpu_count);
     }
 
     /// Schedules the next task on the given CPU.

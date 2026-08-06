@@ -93,7 +93,7 @@ static mut IRQ_HANDLERS: [Option<IrqHandlerEntry>; 16] = [None; 16];
 
 /// Initializes the PIC (Programmable Interrupt Controller).
 pub unsafe fn init_pic() {
-    log::info!("Initializing PIC");
+    // log::info!("Initializing PIC");
 
     // Save the current masks
     let mask1 = unsafe { read_port_u8(PortAddress::new(PIC1_DATA)) };
@@ -117,7 +117,7 @@ pub unsafe fn init_pic() {
         write_port_u8(PortAddress::new(PIC2_DATA), mask2);
     }
 
-    log::info!("PIC initialized");
+    // log::info!("PIC initialized");
 }
 
 /// Registers an IRQ handler.

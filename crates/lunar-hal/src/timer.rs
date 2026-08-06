@@ -15,7 +15,7 @@ pub const TIMER_FREQUENCY: u64 = 100;
 
 /// Initializes the timer.
 pub unsafe fn init() {
-    log::info!("Initializing timer at {} Hz", TIMER_FREQUENCY);
+    // log::info!("Initializing timer at {} Hz", TIMER_FREQUENCY);
     unsafe { pit::init_pit(TIMER_FREQUENCY); }
 }
 
@@ -72,7 +72,7 @@ pub mod pit {
             write_port_u8(PortAddress::new(PIT_CHANNEL0), ((divisor >> 8) & 0xFF) as u8);
         }
 
-        log::info!("PIT initialized at {} Hz", frequency);
+        // log::info!("PIT initialized at {} Hz", frequency);
     }
 
     /// Reads the PIT counter.

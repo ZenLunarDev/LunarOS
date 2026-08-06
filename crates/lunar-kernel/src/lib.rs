@@ -142,7 +142,7 @@ pub const fn kernel_info() -> KernelInfo {
 /// other kernel subsystems are used. It must be called with interrupts
 /// disabled.
 pub unsafe fn init() {
-    unsafe { lunar_hal::init(); }
+    // unsafe { lunar_hal::init(); }
     crate::interrupt::init();
     crate::scheduler::init();
     crate::ipc::init();
