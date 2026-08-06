@@ -122,15 +122,56 @@ static mut INTERRUPT_HANDLERS: [Option<InterruptHandler>; 256] = [None; 256];
 
 /// Initializes the interrupt subsystem.
 pub fn init() {
+    unsafe {
+        let msg = b"interrupt::init start\r\n";
+        for &b in msg {
+            core::arch::asm!("out dx, al", in("al") b, in("dx") 0x3F8u16, options(nostack, preserves_flags));
+        }
+    }
     set_handlers();
+    unsafe {
+        let msg = b"interrupt::init set_handlers done\r\n";
+        for &b in msg {
+            core::arch::asm!("out dx, al", in("al") b, in("dx") 0x3F8u16, options(nostack, preserves_flags));
+        }
+    }
     init_pic();
+    unsafe {
+        let msg = b"interrupt::init init_pic done\r\n";
+        for &b in msg {
+            core::arch::asm!("out dx, al", in("al") b, in("dx") 0x3F8u16, options(nostack, preserves_flags));
+        }
+    }
     init_timer();
+    unsafe {
+        let msg = b"interrupt::init init_timer done\r\n";
+        for &b in msg {
+            core::arch::asm!("out dx, al", in("al") b, in("dx") 0x3F8u16, options(nostack, preserves_flags));
+        }
+    }
     unsafe {
         load_idt_impl();
     }
     unsafe {
+        let msg = b"interrupt::init load_idt done\r\n";
+        for &b in msg {
+            core::arch::asm!("out dx, al", in("al") b, in("dx") 0x3F8u16, options(nostack, preserves_flags));
+        }
+    }
+    unsafe {
         lunar_arch::enable_interrupts();
     }
+    unsafe {
+        let msg = b"interrupt::init done\r\n";
+        for &b in msg {
+            core::arch::asm!("out dx, al", in("al") b, in("dx") 0x3F8u16, options(nostack, preserves_flags));
+        }
+    }
+}
+
+/// Simple test function.
+pub fn test_func() -> u32 {
+    42
 }
 
 /// Loads the interrupt descriptor table.
@@ -147,14 +188,38 @@ pub fn enable() {
 
 /// Sets up exception and IRQ handlers.
 pub fn set_handlers() {
+    unsafe {
+        let msg = b"set_handlers: start\r\n";
+        for &b in msg {
+            core::arch::asm!("out dx, al", in("al") b, in("dx") 0x3F8u16, options(nostack, preserves_flags));
+        }
+    }
     for i in 0..32 {
         set_interrupt_handler(i, exception_handler);
+    }
+    unsafe {
+        let msg = b"set_handlers: exceptions done\r\n";
+        for &b in msg {
+            core::arch::asm!("out dx, al", in("al") b, in("dx") 0x3F8u16, options(nostack, preserves_flags));
+        }
     }
     for i in 32..48 {
         set_interrupt_handler(i, irq_handler);
     }
     unsafe {
+        let msg = b"set_handlers: irqs done\r\n";
+        for &b in msg {
+            core::arch::asm!("out dx, al", in("al") b, in("dx") 0x3F8u16, options(nostack, preserves_flags));
+        }
+    }
+    unsafe {
         irq::register_handler(irq::Irq::Timer, timer_handler, "timer");
+    }
+    unsafe {
+        let msg = b"set_handlers: done\r\n";
+        for &b in msg {
+            core::arch::asm!("out dx, al", in("al") b, in("dx") 0x3F8u16, options(nostack, preserves_flags));
+        }
     }
 }
 

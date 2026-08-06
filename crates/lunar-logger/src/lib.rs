@@ -44,10 +44,10 @@ pub struct LogEntry {
 
 /// Initializes the logger.
 pub fn init() {
-    log::info!("Logger initialized");
+    // log::info!("Logger initialized");
 }
 
 /// Logs a message at the given level.
 pub fn log(level: LogLevel, module: &str, message: &str) {
-    log::debug!("Log: [{}] {}", module, message);
+    // log::debug!("Log: [{}] {}", module, message);
 }

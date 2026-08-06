@@ -130,7 +130,7 @@ pub unsafe fn register_handler(irq: Irq, handler: IrqHandler, name: &'static str
     unsafe {
         IRQ_HANDLERS[idx] = Some(IrqHandlerEntry { handler, name });
     }
-    log::debug!("Registered IRQ handler for IRQ {}: {}", idx, name);
+    // log::debug!("Registered IRQ handler for IRQ {}: {}", idx, name);
 }
 
 /// Unregisters an IRQ handler.
@@ -139,7 +139,7 @@ pub unsafe fn unregister_handler(irq: Irq) {
     unsafe {
         IRQ_HANDLERS[idx] = None;
     }
-    log::debug!("Unregistered IRQ handler for IRQ {}", idx);
+    // log::debug!("Unregistered IRQ handler for IRQ {}", idx);
 }
 
 /// Dispatches an IRQ.
@@ -153,7 +153,7 @@ pub unsafe fn dispatch(irq: Irq) {
     if let Some(entry) = &handler {
         (entry.handler)();
     } else {
-        log::warn!("Unhandled IRQ {}", idx);
+        // log::warn!("Unhandled IRQ {}", idx);
     }
 
     // Send EOI to PIC

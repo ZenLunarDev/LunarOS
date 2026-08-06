@@ -5,6 +5,12 @@ SECTIONS
 {
     . = 1M;
 
+    .got : ALIGN(8)
+    {
+        *(.got)
+        *(.got.plt)
+    }
+
     .text : ALIGN(4K)
     {
         *(.text)
@@ -15,6 +21,18 @@ SECTIONS
     {
         *(.rodata)
         *(.rodata.*)
+    }
+
+    .eh_frame : ALIGN(4K)
+    {
+        *(.eh_frame)
+        *(.eh_frame.*)
+    }
+
+    .eh_frame_hdr : ALIGN(4K)
+    {
+        *(.eh_frame_hdr)
+        *(.eh_frame_hdr.*)
     }
 
     .data : ALIGN(4K)

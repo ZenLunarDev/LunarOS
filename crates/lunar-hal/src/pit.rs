@@ -37,11 +37,11 @@ pub unsafe fn init_pit(frequency: u64) {
         write_port_u8(PortAddress::new(PIT_CHANNEL0), ((divisor >> 8) & 0xFF) as u8);
     }
 
-    log::info!("PIT initialized at {} Hz", frequency);
+    // log::info!("PIT initialized at {} Hz", frequency);
 }
 
-    /// Reads the PIT counter.
-    pub fn read_pit_counter() -> u64 {
+/// Reads the PIT counter.
+pub fn read_pit_counter() -> u64 {
         let mut counter: u16;
         unsafe {
             write_port_u8(PortAddress::new(PIT_COMMAND), 0x00);
