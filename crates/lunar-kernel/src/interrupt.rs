@@ -159,10 +159,10 @@ pub fn init() {
         }
     }
     unsafe {
-        lunar_arch::enable_interrupts();
+        // lunar_arch::enable_interrupts();
     }
     unsafe {
-        let msg = b"interrupt::init done\r\n";
+        let msg = b"interrupt::init done (interrupts disabled)\r\n";
         for &b in msg {
             core::arch::asm!("out dx, al", in("al") b, in("dx") 0x3F8u16, options(nostack, preserves_flags));
         }
