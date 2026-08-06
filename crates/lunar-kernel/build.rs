@@ -9,7 +9,14 @@ fn main() {
     let manifest_dir = env::var("CARGO_MANIFEST_DIR").unwrap();
     let interrupt_stubs = Path::new(&manifest_dir).join("src/interrupt_stubs.S");
 
-    cc::Build::new()
-        .file(&interrupt_stubs)
-        .compile("interrupt_stubs");
+    let mut build = cc::Build::new();
+    build.file(&interrupt_stubs);
+    
+    eprintln!("DEBUG: compiler = {:?}", build.get_compiler().path());
+    eprintln!("DEBUG: args = {:?}", build.get_compiler().args());
+    
+    build.compile("interrupt_stubs");
+
+    println!("cargo:rustc-link-lib=static=interrupt_stubs");
+    eprintln!("DEBUG: build script finished, lib should be in out/ directory");
 }
