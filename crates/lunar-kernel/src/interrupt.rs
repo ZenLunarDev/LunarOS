@@ -409,6 +409,8 @@ extern {
     fn interrupt_stub_47();
 }
 
+global_asm!(include_str!("interrupt_stubs.S"));
+
 /// IDT pointer for LIDT instruction.
 #[repr(C, packed)]
 struct IdtPointer {
